@@ -30,7 +30,7 @@
     "**/*.mts",
     "**/*.ts",
     "**/*.tsx"
-  ],
+, "src/app/pages/users/allUsers/page.jsx"  ],
   "exclude": [
     "node_modules"
   ]

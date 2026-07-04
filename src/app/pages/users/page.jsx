@@ -1,124 +1,119 @@
 "use client";
-import React from "react";
+
 import { useState } from "react";
+import {
+  addUser,
+  updateUser,
+  deleteUser,
+} from "../../../service/userService";
 
-const UserPage = () => {
-  const [users, setUsers] = useState([
-    {
-      id: 1,
-      username: "John Doe",
-      email: "user@gmail.com",
-      age: 25,
-    },
-    {
-      id: 2,
-      username: "Jane Doe",
-      email: "jane@gmail.com",
-      age: 30,
-    },
-    {
-      id: 3,
-      username: "Bob Smith",
-      email: "bob@gmail.com",
-      age: 35,
-    },
-    {
-      id: 4,
-      username: "Alice Johnson",
-      email: "alice@gmail.com",
-      age: 28,
-    },
-    {
-      id: 5,
-      username: "John Doe",
-      email: "user@gmail.com",
-      age: 25,
-    },
-    {
-      id: 6,
-      username: "Jane Doe",
-      email: "jane@gmail.com",
-      age: 30,
-    },
-    {
-      id: 7,
-      username: "Bob Smith",
-      email: "bob@gmail.com",
-      age: 35,
-    },
-    {
-      id: 8,
-      username: "Alice Johnson",
-      email: "alice@gmail.com",
-      age: 28,
-    },
-  ]);
+import AllUsers from "./allUsers/page";
+
+export default function UserPage() {
+  const [form, setForm] = useState({
+    id: null,
+    username: "",
+    email: "",
+    age: "",
+  });
+
+  const [refreshKey, setRefreshKey] = useState(0);
+
+  // fill form from child click
+  const handleSelectUser = (user) => {
+    setForm(user);
+  };
+
+  // input change
+  const handleChange = (e) => {
+    setForm({ ...form, [e.target.name]: e.target.value });
+  };
+
+  // ADD
+  const handleAdd = async (e) => {
+    e.preventDefault();
+
+    await addUser(form);
+
+    resetForm();
+    setRefreshKey((p) => p + 1);
+  };
+
+  // UPDATE
+  const handleUpdate = async () => {
+    if (!form.id) return alert("Select user first");
+
+    await updateUser(form);
+
+    resetForm();
+    setRefreshKey((p) => p + 1);
+  };
+
+  // DELETE
+  const handleDelete = async () => {
+    if (!form.id) return alert("Select user first");
+
+    await deleteUser(form.email);
+
+    resetForm();
+    setRefreshKey((p) => p + 1);
+  };
+
+  const resetForm = () => {
+    setForm({ id: null, username: "", email: "", age: "" });
+  };
+
   return (
-    <section className="flex flex-col items-center justify-start m-10 pt-24 mx-8 h-auto gap-4">
-      <div>
-        <h1 className="text-5xl font-bold">User Management page</h1>
-      </div>
+    <section className="flex flex-col items-center m-10 pt-24 gap-6">
 
-      <div>
-        <form action="" className="flex flex-col gap-3">
-          <label htmlFor="username" className="font-extrabold">
-            Username:
-          </label>
-          <input
-            type="text"
-            id="username"
-            className="border border-gray-300 rounded-md p-2"
-          />
-          <label htmlFor="email" className="font-extrabold">
-            Email:
-          </label>
-          <input
-            type="email"
-            id="email"
-            className="border border-gray-300 rounded-md p-2"
-          />
-          <label htmlFor="age" className="font-extrabold">
-            Age:
-          </label>
-          <input
-            type="number"
-            id="age"
-            className="border border-gray-300 rounded-md p-2"
-          />
-          <div className="flex gap-4 mt-4">
-            <button
-              type="submit"
-              className="bg-blue-500 text-white px-4 py-2 rounded-md"
-            >
-              Add User
-            </button>
-            <button
-              type="submit"
-              className="bg-green-500 text-white px-4 py-2 rounded-md"
-            >
-              Update User
-            </button>
-            <button
-              type="submit"
-              className="bg-red-500 text-white px-4 py-2 rounded-md"
-            >
-              Delete User
-            </button>
-          </div>
-        </form>
-      </div>
+      {/* FORM */}
+      <form className="flex flex-col gap-3 w-96">
+        <h1 className="text-3xl font-bold">User Management</h1>
 
-      <div className="grid 2xl:grid-cols-10 xl:grid-cols-6 lg:grid-cols-4 md:grid-cols-3 sm:grid-cols-2  h-full">
-        {users.map((user) => (
-          <div className="bg-transparent border border-black text-black p-4" key={user.id}>
-            <h1>name : {user.username}</h1>
-            <h1>email : {user.email}</h1>
-            <h1>age : {user.age}</h1>
-          </div>
-        ))}
-      </div>
+        <input
+          name="username"
+          value={form.username}
+          onChange={handleChange}
+          placeholder="Username"
+          className="border p-2"
+        />
+
+        <input
+          name="email"
+          value={form.email}
+          onChange={handleChange}
+          placeholder="Email"
+          className="border p-2"
+        />
+
+        <input
+          name="age"
+          value={form.age}
+          onChange={handleChange}
+          placeholder="Age"
+          className="border p-2"
+        />
+
+        <div className="flex gap-2">
+          <button onClick={handleAdd} className="bg-blue-500 text-white px-3 py-2">
+            Add
+          </button>
+
+          <button type="button" onClick={handleUpdate} className="bg-green-500 text-white px-3 py-2">
+            Update
+          </button>
+
+          <button type="button" onClick={handleDelete} className="bg-red-500 text-white px-3 py-2">
+            Delete
+          </button>
+        </div>
+      </form>
+
+      {/* USERS */}
+      <AllUsers
+        key={refreshKey}
+        onSelectUser={handleSelectUser}
+      />
     </section>
   );
-};
-
-export default UserPage;
+}
